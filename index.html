@@ -7,45 +7,43 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='12' fill='%23000080'/%3E%3Crect x='1' y='1' width='14' height='9' fill='%2300a8a8'/%3E%3Crect x='6' y='13' width='4' height='2' fill='%23c0c0c0'/%3E%3C/svg%3E">
 <style>
   :root{
-    --face:#c0c0c0;
-    --hi:#ffffff;
-    --hi2:#dfdfdf;
-    --sh:#808080;
-    --sh2:#0a0a0a;
-    --navy:#000080;
-    --blue:#1084d0;
-    --select:#000080;
-    --teal:#008080;
-    --ink:#000000;
+    --face:#c0c0c0; --hi:#ffffff; --hi2:#dfdfdf; --sh:#808080; --sh2:#0a0a0a;
+    --navy:#000080; --blue:#1084d0; --select:#000080; --teal:#008080; --ink:#000000;
   }
-  *{box-sizing:border-box;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{
-    margin:0;
-    min-height:100%;
-    background:var(--teal);
+    margin:0; min-height:100%; background:var(--teal);
     background-image:repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 4px);
     font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
-    font-size:13px;
-    color:var(--ink);
-    padding:14px;
+    font-size:13px; color:var(--ink); padding:14px 14px 52px;
   }
-
   .bevel-out{ box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--hi2); }
   .bevel-in{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2), inset -2px -2px var(--hi2), inset 2px 2px var(--sh); }
   .bevel-thin-out{ box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi); }
   .bevel-thin-in{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); }
 
-  .window{ max-width:480px; margin:0 auto; background:var(--face); padding:3px; box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi); }
+  .window{ max-width:480px; margin:0 auto; background:var(--face); padding:3px; box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi); transition:max-width .15s; }
+  .window.maximized{ max-width:900px; }
+  .window.minimized .menubar, .window.minimized .toolbar-row, .window.minimized .content, .window.minimized .statusbar{ display:none !important; }
 
   .titlebar{ background:linear-gradient(90deg, var(--navy), var(--blue) 85%); color:#fff; display:flex; align-items:center; gap:6px; padding:3px 3px 3px 6px; font-weight:bold; font-size:13px; }
   .titlebar-icon{ width:16px;height:14px; background:var(--teal); border:1px solid #001a4d; flex-shrink:0; }
-  .titlebar-text{flex:1; letter-spacing:0.2px;}
+  .titlebar-text{flex:1; letter-spacing:0.2px; cursor:default;}
+  .window.minimized .titlebar-text{cursor:pointer;}
   .titlebar-btns{display:flex; gap:2px;}
-  .tbtn{ width:16px;height:14px; background:var(--face); font-size:10px; line-height:12px; text-align:center; color:#000; font-weight:bold; font-family:Tahoma, sans-serif; }
+  .tbtn{ width:18px;height:15px; background:var(--face); font-size:10px; line-height:13px; text-align:center; color:#000; font-weight:bold; cursor:pointer; user-select:none; }
+  .tbtn:active{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); }
 
-  .menubar{ display:flex; gap:14px; padding:4px 8px; font-size:12px; background:var(--face); }
-  .menubar span{padding:2px 4px; cursor:default;}
-  .menubar span:hover{background:var(--select); color:#fff;}
+  .menubar{ display:flex; gap:2px; padding:4px 6px; font-size:12px; background:var(--face); position:relative; }
+  .menu-item{ padding:3px 8px; cursor:pointer; position:relative; user-select:none; }
+  .menu-item.open, .menu-item:active{ background:var(--select); color:#fff; }
+  .dropdown{ display:none; position:absolute; top:100%; left:0; min-width:170px; background:var(--face); z-index:40;
+    box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--hi2); }
+  .menu-item.open .dropdown{ display:block; }
+  .ddi{ padding:5px 10px 5px 26px; font-size:12px; color:#000; cursor:pointer; position:relative; white-space:nowrap; }
+  .ddi:hover{ background:var(--select); color:#fff; }
+  .ddi .chk{ position:absolute; left:8px; }
+  .ddsep{ height:1px; margin:3px 4px; box-shadow: inset 0 -1px var(--hi), inset 0 1px var(--sh); }
 
   .toolbar-row{ display:flex; align-items:center; gap:6px; padding:4px 6px 6px; background:var(--face); }
   .toolbar-row .lbl{font-size:12px; flex-shrink:0;}
@@ -55,6 +53,7 @@
   .go-btn:active{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); }
 
   .content{ background:#fff; margin:0 6px; padding:10px; max-height:66vh; overflow-y:auto; }
+  .window.maximized .content{ max-height:none; }
 
   fieldset{ border:none; margin:0 0 12px; padding:10px 8px 8px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2), inset -2px -2px var(--hi2), inset 2px 2px var(--sh); }
   fieldset:last-child{margin-bottom:2px;}
@@ -65,58 +64,122 @@
   .row:hover, .row:active{ background:var(--select); color:#fff; }
   .row:hover .desc, .row:active .desc{ color:#dfe6ff; }
   .row:hover .port, .row:active .port{ color:#dfe6ff; }
-
   .icon{ width:22px; height:20px; flex-shrink:0; margin-top:1px; }
-
   .rbody{flex:1; min-width:0;}
   .rtop{display:flex; justify-content:space-between; gap:8px;}
   .name{font-weight:bold; font-size:13px;}
   .port{font-family:"Courier New", monospace; font-size:12px; flex-shrink:0;}
   .desc{font-size:11.5px; color:#333; margin-top:1px;}
-
   .led{ width:7px; height:7px; display:inline-block; margin-right:5px; border:1px solid #000; }
   .led.on{background:#00c800;}
   .led.pend{background:#ffc800;}
 
-  .note{ font-size:11px; color:#333; padding:6px 4px 2px; line-height:1.5; }
-
   .statusbar{ display:flex; margin:6px 6px 3px; gap:4px; }
   .cell{ flex:1; padding:3px 8px; font-size:11.5px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); }
   .cell.grow{flex:2;}
-
   .copied .path::after{ content: " — copied!"; color:#006400; font-weight:bold; }
+
+  /* Taskbar */
+  .taskbar{ position:fixed; left:0; right:0; bottom:0; height:34px; background:var(--face);
+    display:flex; align-items:center; gap:6px; padding:3px 4px; z-index:60;
+    box-shadow: inset 0 1px var(--hi), inset 0 -1px var(--sh2); }
+  .start-btn{ display:flex; align-items:center; gap:5px; padding:3px 10px 3px 6px; font-weight:bold; font-size:13px; cursor:pointer; }
+  .start-btn.bevel-out{}
+  .start-btn.pressed{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2), inset -2px -2px var(--hi2), inset 2px 2px var(--sh); }
+  .flag{ width:14px; height:14px; flex-shrink:0; }
+  .taskbar-gap{flex:1;}
+  .tray{ padding:4px 10px; font-size:12px; font-family:"Courier New", monospace; }
+
+  /* Start menu */
+  .start-menu{ display:none; position:fixed; left:5px; bottom:38px; width:230px; max-height:72vh; overflow-y:auto;
+    background:var(--face); z-index:70; flex-direction:row;
+    box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--hi2); }
+  .start-menu.open{ display:flex; }
+  .sm-sidebar{ width:24px; background:linear-gradient(180deg,var(--navy),var(--blue)); color:#fff; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; flex-shrink:0; }
+  .sm-sidebar span{ writing-mode: vertical-rl; transform:rotate(180deg); font-weight:bold; letter-spacing:2px; font-size:14px; }
+  .sm-items{ flex:1; padding:3px; min-width:0; }
+  .sm-item{ padding:6px 8px; font-size:12.5px; cursor:pointer; display:flex; justify-content:space-between; }
+  .sm-item:hover{ background:var(--select); color:#fff; }
+  .sm-sub{ display:none; padding-left:10px; border-left:1px dotted var(--sh); margin-left:6px; }
+  .sm-sub.open{ display:block; }
+  .sm-link{ padding:5px 8px; font-size:12px; cursor:pointer; }
+  .sm-link:hover{ background:var(--select); color:#fff; }
+  .sm-sep{ height:1px; margin:4px 6px; box-shadow: inset 0 -1px var(--hi), inset 0 1px var(--sh); }
+
+  /* Modals */
+  .overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:100; padding:16px; }
+  .overlay.open{ display:flex; }
+  .dialog{ display:none; width:270px; max-width:92vw; background:var(--face);
+    box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi); }
+  .dialog.active{ display:block; }
+  .dtitle{ background:linear-gradient(90deg,var(--navy),var(--blue) 85%); color:#fff; font-weight:bold; font-size:12.5px; padding:4px 6px; }
+  .dbody{ padding:14px 14px 10px; font-size:12.5px; line-height:1.6; }
+  .dbody .kv{ display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:2px 0; }
+  .dbtns{ display:flex; justify-content:center; gap:10px; padding:2px 12px 14px; }
+  .dbtn{ padding:4px 18px; font-size:12px; background:var(--face); cursor:pointer; box-shadow: inset -1px -1px var(--sh2), inset 1px 1px var(--hi); }
+  .dbtn:active{ box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); }
+
+  .marquee-track{ height:16px; margin:6px 0 2px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh2); overflow:hidden; position:relative; background:#fff; }
+  .marquee-block{ position:absolute; top:1px; bottom:1px; width:40px; background:repeating-linear-gradient(90deg,#008000 0 6px, #00a000 6px 8px);
+    animation: marquee 1.1s linear infinite; }
+  @keyframes marquee{ 0%{left:-40px;} 100%{left:100%;} }
+
+  .shutdown-screen{ display:none; position:fixed; inset:0; background:#000; color:#fff; z-index:200;
+    align-items:center; justify-content:center; flex-direction:column; text-align:center; cursor:pointer; padding:20px; }
+  .shutdown-screen.open{ display:flex; }
+  .shutdown-screen b{ font-size:16px; display:block; margin-bottom:8px; }
+  .shutdown-screen small{ font-size:12px; opacity:0.75; }
 </style>
 </head>
 <body>
 
-  <div class="window">
-    <div class="titlebar">
+  <div class="window" id="window">
+    <div class="titlebar" id="titlebar">
       <div class="titlebar-icon"></div>
-      <div class="titlebar-text">My Computer</div>
+      <div class="titlebar-text" id="titlebarText">My Computer</div>
       <div class="titlebar-btns">
-        <div class="tbtn bevel-thin-out">_</div>
-        <div class="tbtn bevel-thin-out">▢</div>
-        <div class="tbtn bevel-thin-out">✕</div>
+        <div class="tbtn" id="minBtn" title="Minimize">_</div>
+        <div class="tbtn" id="maxBtn" title="Maximize">▢</div>
+        <div class="tbtn" id="closeBtn" title="Close">✕</div>
       </div>
     </div>
 
-    <div class="menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Favorites</span><span>Help</span>
+    <div class="menubar" id="menubar">
+      <div class="menu-item" data-menu="file">File
+        <div class="dropdown">
+          <div class="ddi" data-action="properties">Properties</div>
+          <div class="ddsep"></div>
+          <div class="ddi" data-action="close">Close</div>
+        </div>
+      </div>
+      <div class="menu-item" data-menu="view">View
+        <div class="dropdown">
+          <div class="ddi" data-action="toggle-toolbar"><span class="chk" id="chkToolbar">✓</span>Toolbar</div>
+          <div class="ddi" data-action="toggle-status"><span class="chk" id="chkStatus">✓</span>Status Bar</div>
+          <div class="ddsep"></div>
+          <div class="ddi" data-action="refresh">Refresh</div>
+        </div>
+      </div>
+      <div class="menu-item" data-menu="help">Help
+        <div class="dropdown">
+          <div class="ddi" data-action="about">About My Computer...</div>
+        </div>
+      </div>
     </div>
 
-    <div class="toolbar-row">
+    <div class="toolbar-row" id="toolbarRow">
       <span class="lbl">Address</span>
       <div class="address bevel-in" id="addr">
         <span class="path" id="path">\\100.122.55.60\</span>
       </div>
-      <div class="go-btn bevel-out" id="goBtn">Go</div>
+      <div class="go-btn bevel-out" id="goBtn">Copy</div>
     </div>
 
-    <div class="content bevel-in">
+    <div class="content bevel-in" id="content">
 
       <fieldset class="bevel-out">
         <legend>AI</legend>
-        <a class="row" href="http://100.122.55.60:3000" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:3000" data-name="Open WebUI" data-port="3000">
           <svg class="icon" viewBox="0 0 22 20"><rect x="1" y="1" width="20" height="13" fill="#000080" stroke="#000" stroke-width="1"/><rect x="3" y="3" width="16" height="9" fill="#00a8a8"/><rect x="8" y="15" width="6" height="2" fill="#808080"/><rect x="6" y="17" width="10" height="2" fill="#c0c0c0" stroke="#000"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led on"></span>Open WebUI</span><span class="port">:3000</span></span>
@@ -127,14 +190,14 @@
 
       <fieldset class="bevel-out">
         <legend>Monitoring</legend>
-        <a class="row" href="http://100.122.55.60:3001" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:3001" data-name="Grafana" data-port="3001">
           <svg class="icon" viewBox="0 0 22 20"><rect x="1" y="1" width="20" height="18" fill="#fff" stroke="#000"/><rect x="4" y="12" width="3" height="5" fill="#800000"/><rect x="9" y="7" width="3" height="10" fill="#808000"/><rect x="14" y="4" width="3" height="13" fill="#000080"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led on"></span>Grafana</span><span class="port">:3001</span></span>
             <span class="desc">GPU temp, VRAM, system load</span>
           </span>
         </a>
-        <a class="row" href="http://100.122.55.60:9090" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:9090" data-name="Prometheus" data-port="9090">
           <svg class="icon" viewBox="0 0 22 20"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#000"/><line x1="10" y1="10" x2="15" y2="5" stroke="#800000" stroke-width="2"/><circle cx="10" cy="10" r="1.5" fill="#000"/><rect x="17" y="15" width="4" height="4" fill="none" stroke="#000"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led on"></span>Prometheus</span><span class="port">:9090</span></span>
@@ -145,21 +208,21 @@
 
       <fieldset class="bevel-out">
         <legend>Automation — Phase 3</legend>
-        <a class="row" href="http://100.122.55.60:5678" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:5678" data-name="n8n" data-port="5678">
           <svg class="icon" viewBox="0 0 22 20"><circle cx="5" cy="6" r="3" fill="#c0c0c0" stroke="#000"/><circle cx="17" cy="6" r="3" fill="#c0c0c0" stroke="#000"/><circle cx="11" cy="15" r="3" fill="#c0c0c0" stroke="#000"/><line x1="7" y1="7.5" x2="9.5" y2="13" stroke="#000"/><line x1="15" y1="7.5" x2="12.5" y2="13" stroke="#000"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led pend"></span>n8n</span><span class="port">:5678</span></span>
             <span class="desc">Scheduled tasks, scraping workflows</span>
           </span>
         </a>
-        <a class="row" href="http://100.122.55.60:8081" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:8081" data-name="SearXNG" data-port="8081">
           <svg class="icon" viewBox="0 0 22 20"><circle cx="9" cy="9" r="6" fill="#fff" stroke="#000" stroke-width="2"/><line x1="13.5" y1="13.5" x2="19" y2="19" stroke="#000" stroke-width="2.5"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led pend"></span>SearXNG</span><span class="port">:8081</span></span>
             <span class="desc">Private search backend</span>
           </span>
         </a>
-        <a class="row" href="http://100.122.55.60:11235" target="_blank" rel="noopener">
+        <a class="row" href="http://100.122.55.60:11235" data-name="Crawl4AI" data-port="11235">
           <svg class="icon" viewBox="0 0 22 20"><circle cx="11" cy="10" r="2" fill="#000080"/><line x1="11" y1="10" x2="2" y2="3" stroke="#000"/><line x1="11" y1="10" x2="20" y2="3" stroke="#000"/><line x1="11" y1="10" x2="1" y2="12" stroke="#000"/><line x1="11" y1="10" x2="21" y2="12" stroke="#000"/><line x1="11" y1="10" x2="6" y2="19" stroke="#000"/><line x1="11" y1="10" x2="16" y2="19" stroke="#000"/></svg>
           <span class="rbody">
             <span class="rtop"><span class="name"><span class="led pend"></span>Crawl4AI</span><span class="port">:11235</span></span>
@@ -168,31 +231,238 @@
         </a>
       </fieldset>
 
-      <div class="note">Links resolve only while your phone is on the tailnet. LEDs are set by hand: green = built, yellow = Phase 3 pending.</div>
-
     </div>
 
-    <div class="statusbar">
+    <div class="statusbar" id="statusBar">
       <div class="cell grow bevel-thin-in">6 object(s)</div>
       <div class="cell bevel-thin-in">3 online</div>
       <div class="cell bevel-thin-in">Local intranet</div>
     </div>
   </div>
 
+  <!-- Taskbar -->
+  <div class="taskbar">
+    <div class="start-btn bevel-out" id="startBtn">
+      <svg class="flag" viewBox="0 0 14 14"><rect x="0" y="0" width="6" height="6" fill="#ff2020"/><rect x="7" y="0" width="7" height="6" fill="#20c020"/><rect x="0" y="7" width="6" height="7" fill="#2060ff"/><rect x="7" y="7" width="7" height="7" fill="#ffd000"/></svg>
+      Start
+    </div>
+    <div class="taskbar-gap"></div>
+    <div class="tray bevel-thin-in" id="clock">--:--</div>
+  </div>
+
+  <div class="start-menu" id="startMenu">
+    <div class="sm-sidebar"><span>My Computer</span></div>
+    <div class="sm-items">
+      <div class="sm-item" data-toggle="smPrograms">Programs <span>▸</span></div>
+      <div class="sm-sub" id="smPrograms">
+        <div class="sm-item" data-toggle="smAi">AI <span>▸</span></div>
+        <div class="sm-sub" id="smAi">
+          <div class="sm-link" data-url="http://100.122.55.60:3000" data-name="Open WebUI">Open WebUI</div>
+        </div>
+        <div class="sm-item" data-toggle="smMon">Monitoring <span>▸</span></div>
+        <div class="sm-sub" id="smMon">
+          <div class="sm-link" data-url="http://100.122.55.60:3001" data-name="Grafana">Grafana</div>
+          <div class="sm-link" data-url="http://100.122.55.60:9090" data-name="Prometheus">Prometheus</div>
+        </div>
+        <div class="sm-item" data-toggle="smAuto">Automation <span>▸</span></div>
+        <div class="sm-sub" id="smAuto">
+          <div class="sm-link" data-url="http://100.122.55.60:5678" data-name="n8n">n8n</div>
+          <div class="sm-link" data-url="http://100.122.55.60:8081" data-name="SearXNG">SearXNG</div>
+          <div class="sm-link" data-url="http://100.122.55.60:11235" data-name="Crawl4AI">Crawl4AI</div>
+        </div>
+      </div>
+      <div class="sm-sep"></div>
+      <div class="sm-item" id="smShutdown">Shut Down...</div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="overlay" id="overlay">
+    <div class="dialog" id="dlgClose">
+      <div class="dtitle">My Computer</div>
+      <div class="dbody">Are you sure you want to shut down?</div>
+      <div class="dbtns">
+        <div class="dbtn" id="btnYesClose">Yes</div>
+        <div class="dbtn" id="btnNoClose">No</div>
+      </div>
+    </div>
+
+    <div class="dialog" id="dlgProperties">
+      <div class="dtitle">System Properties</div>
+      <div class="dbody">
+        <div class="kv"><span>Computer</span><b>Victus by HP 15</b></div>
+        <div class="kv"><span>Processor</span><b>i5-13420H</b></div>
+        <div class="kv"><span>GPU</span><b>RTX 4050, 6GB</b></div>
+        <div class="kv"><span>Memory</span><b>15.25 GB RAM</b></div>
+        <div class="kv"><span>System</span><b>CachyOS Linux</b></div>
+        <div class="kv"><span>Registered to</span><b>Derik</b></div>
+      </div>
+      <div class="dbtns"><div class="dbtn dlgOk">OK</div></div>
+    </div>
+
+    <div class="dialog" id="dlgAbout">
+      <div class="dtitle">About My Computer</div>
+      <div class="dbody">
+        <b>My Computer — Local AI Panel</b><br>Version 1.0<br><br>
+        A control panel for cachyos-x8664.<br>
+        Not affiliated with Microsoft Corporation.
+      </div>
+      <div class="dbtns"><div class="dbtn dlgOk">OK</div></div>
+    </div>
+
+    <div class="dialog" id="dlgConnecting">
+      <div class="dtitle">Connecting...</div>
+      <div class="dbody">
+        Connecting to <b id="connectName">—</b>
+        <div class="marquee-track"><div class="marquee-block"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shutdown-screen" id="shutdownScreen">
+    <b>It's now safe to turn off your computer.</b>
+    <small>(tap anywhere to turn back on)</small>
+  </div>
+
 <script>
+  const win = document.getElementById('window');
+  const overlay = document.getElementById('overlay');
+  const shutdownScreen = document.getElementById('shutdownScreen');
+  const startMenu = document.getElementById('startMenu');
+  const startBtn = document.getElementById('startBtn');
+
+  // ---- Titlebar buttons ----
+  document.getElementById('minBtn').addEventListener('click', () => win.classList.toggle('minimized'));
+  document.getElementById('titlebarText').addEventListener('click', () => { if (win.classList.contains('minimized')) win.classList.remove('minimized'); });
+  document.getElementById('maxBtn').addEventListener('click', (e) => {
+    win.classList.toggle('maximized');
+    e.currentTarget.textContent = win.classList.contains('maximized') ? '❐' : '▢';
+  });
+  document.getElementById('closeBtn').addEventListener('click', () => showDialog('dlgClose'));
+
+  // ---- Menu bar ----
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (e.target.closest('.dropdown')) return;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+      e.stopPropagation();
+    });
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('open')));
+
+  document.querySelectorAll('.ddi').forEach(ddi => {
+    ddi.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('open'));
+      const action = ddi.dataset.action;
+      if (action === 'properties') showDialog('dlgProperties');
+      if (action === 'about') showDialog('dlgAbout');
+      if (action === 'close') showDialog('dlgClose');
+      if (action === 'refresh') location.reload();
+      if (action === 'toggle-toolbar') toggleSection('toolbarRow', 'chkToolbar');
+      if (action === 'toggle-status') toggleSection('statusBar', 'chkStatus');
+    });
+  });
+
+  function toggleSection(id, chkId){
+    const el = document.getElementById(id);
+    const chk = document.getElementById(chkId);
+    const hidden = el.style.display === 'none';
+    el.style.display = hidden ? '' : 'none';
+    chk.textContent = hidden ? '✓' : '';
+  }
+
+  // ---- Modals ----
+  function showDialog(id){
+    document.querySelectorAll('.dialog').forEach(d => d.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    overlay.classList.add('open');
+  }
+  function hideOverlay(){ overlay.classList.remove('open'); }
+
+  document.querySelectorAll('.dlgOk').forEach(b => b.addEventListener('click', hideOverlay));
+  document.getElementById('btnNoClose').addEventListener('click', hideOverlay);
+  document.getElementById('btnYesClose').addEventListener('click', () => {
+    hideOverlay();
+    win.style.display = 'none';
+    document.querySelector('.taskbar').style.display = 'none';
+    shutdownScreen.classList.add('open');
+  });
+  shutdownScreen.addEventListener('click', () => {
+    shutdownScreen.classList.remove('open');
+    win.style.display = '';
+    document.querySelector('.taskbar').style.display = '';
+  });
+
+  // ---- Address bar copy ----
   const addr = document.getElementById('addr');
   const goBtn = document.getElementById('goBtn');
-  const win = document.querySelector('.window');
-  const ip = '100.122.55.60';
-
+  const IP = '100.122.55.60';
   function doCopy(){
-    navigator.clipboard.writeText(ip).then(() => {
+    navigator.clipboard.writeText(IP).then(() => {
       win.classList.add('copied');
       setTimeout(() => win.classList.remove('copied'), 1400);
     });
   }
   addr.addEventListener('click', doCopy);
   goBtn.addEventListener('click', doCopy);
+
+  // ---- Connecting dialog + open link ----
+  function connectAndOpen(url, name){
+    document.getElementById('connectName').textContent = name;
+    showDialog('dlgConnecting');
+    setTimeout(() => {
+      hideOverlay();
+      window.open(url, '_blank', 'noopener');
+    }, 650);
+  }
+  document.querySelectorAll('a.row').forEach(row => {
+    row.addEventListener('click', (e) => {
+      e.preventDefault();
+      connectAndOpen(row.href, row.dataset.name);
+    });
+  });
+
+  // ---- Start menu ----
+  startBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    startMenu.classList.toggle('open');
+    startBtn.classList.toggle('pressed');
+  });
+  document.addEventListener('click', () => {
+    startMenu.classList.remove('open');
+    startBtn.classList.remove('pressed');
+  });
+  startMenu.addEventListener('click', (e) => e.stopPropagation());
+
+  document.querySelectorAll('.sm-item[data-toggle]').forEach(item => {
+    item.addEventListener('click', () => {
+      document.getElementById(item.dataset.toggle).classList.toggle('open');
+    });
+  });
+  document.querySelectorAll('.sm-link').forEach(link => {
+    link.addEventListener('click', () => {
+      startMenu.classList.remove('open');
+      startBtn.classList.remove('pressed');
+      connectAndOpen(link.dataset.url, link.dataset.name);
+    });
+  });
+  document.getElementById('smShutdown').addEventListener('click', () => {
+    startMenu.classList.remove('open');
+    startBtn.classList.remove('pressed');
+    showDialog('dlgClose');
+  });
+
+  // ---- Tray clock ----
+  function tick(){
+    const d = new Date();
+    let h = d.getHours(); const m = d.getMinutes().toString().padStart(2,'0');
+    const ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (h === 0) h = 12;
+    document.getElementById('clock').textContent = h + ':' + m + ' ' + ampm;
+  }
+  tick(); setInterval(tick, 15000);
 </script>
 
 </body>
